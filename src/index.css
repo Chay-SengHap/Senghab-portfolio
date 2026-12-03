@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #F5F3EE;
+  color: #20201F;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+#contact {
+  scroll-margin-top: 40px !important;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #F5F3EE;
+  background-image: radial-gradient(rgba(32, 32, 31, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+::selection {
+  background-color: rgba(89, 103, 168, 0.22);
+  color: #20201F;
+}
+
+/* Custom Hand-Drawn Sketch Pen Cursor */
+@media (pointer: fine) {
+  *, *::before, *::after {
+    cursor: inherit;
+  }
+
+  html,
+  body {
+    cursor: url('/cursor-pen.svg') 2 2, auto;
+  }
+
+  /* Interactive Elements: buttons, links, cards, tabs, and actionable items */
+  a,
+  a *,
+  button,
+  button *,
+  [role="button"],
+  [role="button"] *,
+  [role="tab"],
+  [role="tab"] *,
+  input[type="submit"],
+  input[type="button"],
+  [data-cursor],
+  [data-cursor] *,
+  .cursor-pointer,
+  summary {
+    cursor: url('/cursor-pen-pointer.svg') 2 2, pointer !important;
+  }
+
+  /* Text editing inputs retain I-beam */
+  input[type="text"],
+  input[type="email"],
+  input[type="search"],
+  textarea {
+    cursor: text !important;
+  }
+}
+
+/* Doodle & Sketch helpers */
+.paper-card {
+  background-color: #FFFFFF;
+  border: 1.5px solid #20201F;
+  box-shadow: 3px 3px 0px #20201F;
+  border-radius: 12px;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.paper-card:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 5px 5px 0px #5967A8;
+}
+
+.paper-note {
+  background-color: #FAF9F6;
+  border: 1.5px dashed #20201F;
+  box-shadow: 2px 2px 0px rgba(32, 32, 31, 0.15);
+}
+
+.sketch-border {
+  border: 1.5px solid #20201F;
+  box-shadow: 2px 2px 0px #20201F;
+}
+
+.sketch-border-subtle {
+  border: 1.5px solid rgba(32, 32, 31, 0.18);
+}
+
+.sketch-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #20201F;
+  border-radius: 9999px;
+  padding: 0.15rem 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  background-color: #F5F3EE;
+  color: #20201F;
+}
+
+/* Wavy sketch underline using SVG background */
+.sketch-highlight {
+  position: relative;
+  display: inline-block;
+}
+
+.sketch-highlight::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 2px;
+  height: 8px;
+  background-color: rgba(89, 103, 168, 0.18);
+  z-index: -1;
+  border-radius: 4px;
+}
+
+@keyframes footer-scroll-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes footer-heartbeat {
+  0%, 100% { transform: scale(1); }
+  15%, 45% { transform: scale(1.28); }
+  30% { transform: scale(1); }
+}
+
+@keyframes footer-breathe {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 0.45; }
+  100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.85; }
+}
+
+.animate-footer-marquee {
+  animation: footer-scroll-marquee 35s linear infinite;
+}
+
+.animate-footer-heartbeat {
+  animation: footer-heartbeat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+.animate-footer-breathe {
+  animation: footer-breathe 8s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
