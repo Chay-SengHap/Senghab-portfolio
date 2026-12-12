@@ -10,7 +10,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { studyJourneyMilestones, journeyStats } from '../data/journey';
-import { fadeUp } from '../utils/motion';
+import { useScrollReveal } from '../utils/motion';
 import { DoodleTape } from './Doodles';
 import FilterDropdown from './FilterDropdown';
 
@@ -20,8 +20,6 @@ const MILESTONE_FILTERS = [
   { id: 'self', label: 'Self-Learning' },
   { id: 'future', label: 'Future Goals' },
 ];
-
-const safeViewport = { once: true, amount: 0.1, margin: '0px 0px 60px 0px' };
 
 const iconMap = {
   university: GraduationCap,
@@ -181,6 +179,7 @@ function MilestoneCard({ milestone, isHovered, onHover, onLeave }) {
 }
 
 export default function StudyJourney() {
+  const reveal = useScrollReveal();
   const [activeFilter, setActiveFilter] = useState('all');
   const [hoveredMilestoneId, setHoveredMilestoneId] = useState(null);
   const timelineRef = useRef(null);
@@ -212,10 +211,7 @@ export default function StudyJourney() {
       <div className="mx-auto max-w-5xl">
         {/* Section Header */}
         <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={safeViewport}
+          {...reveal()}
           className="mb-12 max-w-2xl"
         >
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-indigo-sketch">
@@ -237,7 +233,7 @@ export default function StudyJourney() {
         </motion.div>
 
         {/* Milestone Filter Bar with Compact Dropdown */}
-        <div className="relative z-20 mb-12 flex flex-wrap items-center justify-between gap-3 border-b border-pencil pb-4">
+        <motion.div {...reveal()} className="relative z-20 mb-12 flex flex-wrap items-center justify-between gap-3 border-b border-pencil pb-4">
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
             milestone timeline
           </span>
@@ -248,7 +244,7 @@ export default function StudyJourney() {
             ariaLabel="Filter study milestones"
             minWidthClass="min-w-[168px]"
           />
-        </div>
+        </motion.div>
 
         {/* Timeline Container with Dynamic Scroll Spine */}
         <div ref={timelineRef} className="relative">
@@ -291,14 +287,11 @@ export default function StudyJourney() {
                     transition={{ duration: 0.35, ease: 'easeOut' }}
                     className="relative"
                   >
-                    {/* Desktop 2-column alternating row with Directional Slide-In */}
+                    {/* Desktop 2-column alternating row */}
                     <div className="hidden md:grid md:grid-cols-2 md:gap-16 md:items-center">
                       {/* Left Slot (Even items) */}
                       <motion.div
-                        initial={{ opacity: 0, x: -45 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, amount: 0.15 }}
-                        transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+                        {...reveal()}
                         className={isEven ? 'block' : 'invisible'}
                       >
                         {isEven && (
@@ -313,10 +306,7 @@ export default function StudyJourney() {
 
                       {/* Right Slot (Odd items) */}
                       <motion.div
-                        initial={{ opacity: 0, x: 45 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, amount: 0.15 }}
-                        transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+                        {...reveal()}
                         className={!isEven ? 'block' : 'invisible'}
                       >
                         {!isEven && (
@@ -378,10 +368,7 @@ export default function StudyJourney() {
                       </div>
 
                       <motion.div
-                        initial={{ opacity: 0, x: 16 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, amount: 0.15 }}
-                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        {...reveal()}
                         className="w-full"
                       >
                         <MilestoneCard
@@ -400,15 +387,9 @@ export default function StudyJourney() {
         </div>
 
         {/* Continuous Learning Metrics Row with Animated Numbers */}
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={safeViewport}
-          className="mt-20"
-        >
+        <div className="mt-20">
           {/* Subheading */}
-          <div className="mb-6 flex items-center justify-between border-b border-pencil pb-3">
+          <motion.div {...reveal()} className="mb-6 flex items-center justify-between border-b border-pencil pb-3">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-indigo-sketch" />
               <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
@@ -418,22 +399,14 @@ export default function StudyJourney() {
             <span className="font-hand text-base text-ink-faint">
               accumulated experience &amp; drive
             </span>
-          </div>
+          </motion.div>
 
           {/* 4 Stat Cards Grid with Staggered Entrance & Counting Numbers */}
           <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {journeyStats.map((stat, sIdx) => (
               <motion.div
                 key={sIdx}
-                initial={{ opacity: 0, y: 22, scale: 0.94 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 240,
-                  damping: 20,
-                  delay: sIdx * 0.08,
-                }}
+                {...reveal(sIdx * 0.06)}
                 whileHover={{ y: -4, scale: 1.02 }}
                 className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] border-ink bg-white p-5 text-center shadow-sketch transition-all duration-200 hover:shadow-sketch-lg sm:p-6"
               >
@@ -468,7 +441,7 @@ export default function StudyJourney() {
               </motion.div>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

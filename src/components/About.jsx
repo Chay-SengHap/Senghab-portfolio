@@ -1,11 +1,12 @@
+import { useScrollReveal } from '../utils/motion';
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Palette, Layers, Code2 } from 'lucide-react';
 import { DoodleSparkle, DoodleTape, DoodleUnderline } from './Doodles';
 import { profile } from '../data/projects';
 
 export default function About() {
-  const shouldReduceMotion = Boolean(useReducedMotion());
+  const reveal = useScrollReveal();
 
   const principles = [
     {
@@ -34,20 +35,11 @@ export default function About() {
     },
   ];
 
-  const gentleReveal = shouldReduceMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 12 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.15 },
-        transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-      };
-
   return (
     <section id="about" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-24">
       <div className="mx-auto max-w-5xl">
         {/* Top Section: Header */}
-        <motion.div {...gentleReveal} className="relative z-10 mb-8 max-w-2xl">
+        <motion.div {...reveal()} className="relative z-10 mb-8 max-w-2xl">
           <h2 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
             A developer in{' '}
             <span className="relative inline-block">
@@ -65,7 +57,7 @@ export default function About() {
 
         {/* Main Introduction: Quiet Developer Dossier */}
         <motion.div
-          {...gentleReveal}
+          {...reveal()}
           className="relative z-10 rounded-2xl border border-pencil-dark bg-white/95 p-6 sm:p-8"
         >
           {/* Subtle Washi Tape */}
@@ -181,7 +173,7 @@ export default function About() {
 
         {/* Three Principles — Unified Ruled Notebook Strip */}
         <motion.div
-          {...gentleReveal}
+          {...reveal()}
           className="relative z-10 mt-8 overflow-hidden rounded-2xl border border-pencil-dark bg-paper-light"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pencil bg-white/75 px-6 py-3.5 sm:px-7">

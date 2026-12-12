@@ -6,7 +6,7 @@ import IconFolder from './IconFolder';
 import { skillsFoldersData } from '../data/skills';
 import { DoodleArrow } from './Doodles';
 import InteractiveIconCloud from './InteractiveIconCloud';
-import { fadeUp, viewportReveal } from '../utils/motion';
+import { useScrollReveal } from '../utils/motion';
 
 const FILTER_OPTIONS = [
   { id: 'all', label: 'All Folders' },
@@ -17,6 +17,7 @@ const FILTER_OPTIONS = [
 ];
 
 export default function Skills() {
+  const reveal = useScrollReveal();
   const [activeCategory, setActiveCategory] = useState('all');
   const [showCloud, setShowCloud] = useState(false);
   const shouldReduceMotion = Boolean(useReducedMotion());
@@ -36,10 +37,7 @@ export default function Skills() {
       <div className="relative z-10 mx-auto max-w-5xl">
         {/* Section Heading */}
         <motion.div
-          initial={shouldReduceMotion ? {} : { opacity: 0, y: 16 }}
-          whileInView={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1, margin: '0px 0px 60px 0px' }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          {...reveal()}
           className="mb-10 max-w-2xl"
         >
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-indigo-sketch">
@@ -55,7 +53,7 @@ export default function Skills() {
         </motion.div>
 
         {/* Clean Editorial Control Bar: Label + Compact Dropdown + 3D Cloud Toggle */}
-        <div className="relative z-20 mb-8 flex flex-col justify-between gap-3.5 border-b border-pencil pb-4 sm:flex-row sm:items-center">
+        <motion.div {...reveal()} className="relative z-20 mb-8 flex flex-col justify-between gap-3.5 border-b border-pencil pb-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
               workbench dossier
@@ -92,7 +90,7 @@ export default function Skills() {
               <span>3D Cloud</span>
             </button>
           </div>
-        </div>
+        </motion.div>
 
         {/* Stage Container */}
         <div className="flex w-full flex-col gap-6">
@@ -112,15 +110,10 @@ export default function Skills() {
                   transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
                   className="grid grid-cols-1 gap-8 md:grid-cols-2"
                 >
-                  {skillsFoldersData.map((folder) => (
-                    <IconFolder
-                      key={folder.id}
-                      id={folder.id}
-                      title={folder.title}
-                      categoryCode={folder.categoryCode}
-                      tags={folder.tags}
-                      items={folder.items}
-                    />
+                  {skillsFoldersData.map((folder, index) => (
+                    <motion.div key={folder.id} {...reveal((index % 2) * 0.08)}>
+                      <IconFolder {...folder} />
+                    </motion.div>
                   ))}
                 </motion.div>
               ) : selectedFolder ? (
@@ -148,10 +141,7 @@ export default function Skills() {
 
         {/* Bottom Minimalist Note */}
         <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportReveal}
+          {...reveal()}
           className="mt-8 rounded-xl border border-pencil bg-paper-light p-4 text-center font-mono text-xs text-ink-muted"
         >
           <span>

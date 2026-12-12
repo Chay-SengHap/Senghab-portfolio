@@ -1,5 +1,22 @@
 import { useReducedMotion } from 'framer-motion';
 
+export function useScrollReveal() {
+  const reduced = useReducedMotion();
+
+  return (delay = 0) => {
+    if (reduced) return { initial: false };
+    return {
+      initial: { opacity: 0, y: 56 },
+      whileInView: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] },
+      },
+      viewport: { once: true, amount: 'some', margin: '0px 0px -12px 0px' },
+    };
+  };
+}
+
 export const spring = {
   type: 'spring',
   stiffness: 240,

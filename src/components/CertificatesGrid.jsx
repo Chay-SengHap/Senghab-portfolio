@@ -1,3 +1,4 @@
+import { useScrollReveal } from '../utils/motion';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -42,6 +43,7 @@ function CertificateModalImage({ cert }) {
 }
 
 export default function CertificatesGrid() {
+  const reveal = useScrollReveal();
   const [selectedCert, setSelectedCert] = useState(null);
 
   useEffect(() => {
@@ -74,9 +76,7 @@ export default function CertificatesGrid() {
         {certificates.map((cert, idx) => (
           <motion.article
             key={cert.id}
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 220, damping: 24, delay: idx * 0.06 }}
+            {...reveal((idx % 3) * 0.06)}
             onClick={() => setSelectedCert(cert)}
             data-cursor="View ↗"
             role="button"

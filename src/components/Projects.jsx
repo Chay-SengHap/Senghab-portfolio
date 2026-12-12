@@ -1,3 +1,4 @@
+import { useScrollReveal } from '../utils/motion';
 import { motion } from 'framer-motion';
 import { Layers } from 'lucide-react';
 import ProjectCard from './ProjectCard';
@@ -5,15 +6,14 @@ import PosterGallery from './PosterGallery';
 import { projects } from '../data/projects';
 
 export default function Projects() {
+  const reveal = useScrollReveal();
+
   return (
     <section id="projects" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-24">
       <div className="mx-auto max-w-5xl">
         {/* Section Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 28, scale: 0.98 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.1, margin: '0px 0px 60px 0px' }}
-          transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+          {...reveal()}
           className="mb-10 max-w-2xl sm:mb-12"
         >
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-indigo-sketch">
@@ -33,10 +33,7 @@ export default function Projects() {
           {projects.map((project, idx) => (
             <motion.div
               key={project.id}
-              initial={{ opacity: 0, y: 28, scale: 0.98 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.1, margin: '0px 0px 60px 0px' }}
-              transition={{ type: 'spring', stiffness: 210, damping: 24, delay: idx * 0.06 }}
+              {...reveal((idx % 2) * 0.08)}
               className="flex"
             >
               <ProjectCard project={project} index={idx} />
@@ -45,7 +42,9 @@ export default function Projects() {
         </div>
 
         {/* Visual Design & Poster Showcase */}
-        <PosterGallery />
+        <motion.div {...reveal()}>
+          <PosterGallery />
+        </motion.div>
       </div>
     </section>
   );

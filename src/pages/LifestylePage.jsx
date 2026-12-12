@@ -1,3 +1,4 @@
+import { useScrollReveal } from '../utils/motion';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -16,6 +17,7 @@ const LIFESTYLE_FILTERS = [
 ];
 
 function ContactSheetFrame({ item, frameNumber, isLead, isFiltered, singleResult, onOpen }) {
+  const reveal = useScrollReveal();
   const [hasError, setHasError] = useState(false);
   const hasPhoto = Boolean(item.image) && !hasError;
 
@@ -38,7 +40,8 @@ function ContactSheetFrame({ item, frameNumber, isLead, isFiltered, singleResult
     : 'aspect-[4/3]';
 
   return (
-    <article
+    <motion.article
+      {...reveal()}
       className={`group flex flex-col overflow-hidden rounded-2xl border border-pencil-dark bg-white/95 ${colSpanClass}`}
     >
       {/* Top Film-Strip Meta Row */}
@@ -115,7 +118,7 @@ function ContactSheetFrame({ item, frameNumber, isLead, isFiltered, singleResult
           {item.note}
         </p>
       </div>
-    </article>
+    </motion.article>
   );
 }
 
