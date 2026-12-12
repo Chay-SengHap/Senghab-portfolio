@@ -1,34 +1,49 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Cpu } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { Cpu, Orbit } from 'lucide-react';
+import FilterDropdown from './FilterDropdown';
 import IconFolder from './IconFolder';
 import { skillsFoldersData } from '../data/skills';
 import { DoodleArrow } from './Doodles';
 import InteractiveIconCloud from './InteractiveIconCloud';
 import { fadeUp, viewportReveal } from '../utils/motion';
 
+const FILTER_OPTIONS = [
+  { id: 'all', label: 'All Folders' },
+  ...skillsFoldersData.map((folder) => ({
+    id: folder.id,
+    label: folder.title,
+  })),
+];
+
 export default function Skills() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [showCloud, setShowCloud] = useState(false);
+  const shouldReduceMotion = Boolean(useReducedMotion());
 
   const selectedFolder =
     activeCategory === 'all'
       ? null
       : skillsFoldersData.find((f) => f.id === activeCategory);
 
+  const handleSelectCategory = (categoryId) => {
+    setActiveCategory(categoryId);
+    setShowCloud(false);
+  };
+
   return (
     <section id="skills" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-24">
-      <div className="mx-auto max-w-5xl">
-        {/* Section Heading with Spring Scroll Reveal */}
+      <div className="relative z-10 mx-auto max-w-5xl">
+        {/* Section Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.98 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          initial={shouldReduceMotion ? {} : { opacity: 0, y: 16 }}
+          whileInView={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.1, margin: '0px 0px 60px 0px' }}
-          transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className="mb-10 max-w-2xl"
         >
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-indigo-sketch">
-            <Cpu size={14} />
+            <Cpu size={14} aria-hidden="true" />
             <span>03 / Technical Folio</span>
           </div>
           <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
@@ -39,71 +54,51 @@ export default function Skills() {
           </p>
         </motion.div>
 
-        {/* Minimal Editorial Filter Bar */}
-        <div className="mb-8 flex flex-col justify-between gap-4 border-b border-pencil pb-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2">
+        {/* Clean Editorial Control Bar: Label + Compact Dropdown + 3D Cloud Toggle */}
+        <div className="relative z-20 mb-8 flex flex-col justify-between gap-3.5 border-b border-pencil pb-4 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
-              workbench dossier:
+              workbench dossier
             </span>
-            <div className="flex items-center gap-1.5 font-hand text-base text-indigo-sketch">
-              <span>hover folders to fan out cards</span>
-              <DoodleArrow width={26} height={16} stroke="#5967A8" />
+            <div className="hidden items-center gap-1.5 font-hand text-base text-indigo-deep sm:flex">
+              <span>· hover folders to fan out cards</span>
+              <DoodleArrow width={24} height={15} stroke="#5967A8" />
             </div>
           </div>
 
-          {/* Minimal Category Filter Tabs */}
-          <div className="inline-flex rounded-xl border border-ink bg-white p-1 shadow-[1.5px_1.5px_0px_#20201F]">
+          <div className="flex items-center gap-2.5">
+            <FilterDropdown
+              options={FILTER_OPTIONS}
+              value={activeCategory}
+              onChange={handleSelectCategory}
+              ariaLabel="Filter skill folders"
+              buttonLabel={showCloud ? 'Folders' : undefined}
+              inactive={showCloud}
+              minWidthClass="min-w-[152px]"
+            />
+
+            {/* Single Secondary View Toggle: 3D Cloud */}
             <button
               type="button"
-              onClick={() => setActiveCategory('all')}
-              className={`rounded-lg px-3 py-1 font-mono text-xs font-medium transition-all duration-200 ${
-                activeCategory === 'all'
-                  ? 'border border-ink bg-paper-dark text-ink shadow-[1px_1px_0px_#20201F]'
-                  : 'text-ink-muted hover:text-ink'
+              aria-pressed={showCloud}
+              onClick={() => setShowCloud((prev) => !prev)}
+              className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border-[1.5px] px-3.5 font-mono text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-sketch ${
+                showCloud
+                  ? 'border-ink bg-indigo-tint text-indigo-deep shadow-[1.5px_1.5px_0px_#20201F]'
+                  : 'border-pencil-dark bg-white text-ink-muted hover:border-ink hover:text-ink'
               }`}
             >
-              All Folders
+              <Orbit size={14} aria-hidden="true" />
+              <span>3D Cloud</span>
             </button>
-            {skillsFoldersData.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setActiveCategory(f.id)}
-                className={`rounded-lg px-2.5 py-1 font-mono text-xs font-medium transition-all duration-200 ${
-                  activeCategory === f.id
-                    ? 'border border-ink bg-paper-dark text-ink shadow-[1px_1px_0px_#20201F]'
-                    : 'text-ink-muted hover:text-ink'
-                }`}
-              >
-                {f.title}
-              </button>
-            ))}
           </div>
         </div>
 
-        {/* Stable Stage Container */}
-        <div className="min-h-[620px] md:min-h-[640px] w-full flex flex-col gap-6">
-          {/* View Toggle */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowCloud(false)}
-              className={`px-3 py-1 rounded-lg text-sm font-mono transition ${showCloud ? 'text-ink-muted' : 'text-ink bg-paper-dark border border-ink shadow-[1px_1px_0px_#20201F]'} `}
-            >
-              Folder View
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowCloud(true)}
-              className={`px-3 py-1 rounded-lg text-sm font-mono transition ${showCloud ? 'text-ink bg-paper-dark border border-ink shadow-[1px_1px_0px_#20201F]' : 'text-ink-muted'} `}
-            >
-              3D Cloud
-            </button>
-          </div>
-
+        {/* Stage Container */}
+        <div className="flex w-full flex-col gap-6">
           {showCloud ? (
-            <div className="flex justify-center items-center flex-1">
-              <InteractiveIconCloud size={300} />
+            <div className="flex min-h-[340px] flex-1 items-center justify-center">
+              <InteractiveIconCloud size={300} staticLayout={shouldReduceMotion} />
             </div>
           ) : (
             <AnimatePresence mode="wait">
@@ -111,9 +106,9 @@ export default function Skills() {
                 /* All 4 Folders Grid */
                 <motion.div
                   key="all-grid"
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
                   transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
                   className="grid grid-cols-1 gap-8 md:grid-cols-2"
                 >
@@ -132,9 +127,9 @@ export default function Skills() {
                 /* Single Folder View */
                 <motion.div
                   key={`single-${selectedFolder.id}`}
-                  initial={{ opacity: 0, scale: 0.96, y: 6 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.98, y: 6 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: -6 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.98, y: -6 }}
                   transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
                   className="flex w-full justify-center pt-2"
                 >

@@ -11,7 +11,15 @@ import {
 } from 'lucide-react';
 import { studyJourneyMilestones, journeyStats } from '../data/journey';
 import { fadeUp } from '../utils/motion';
-import { DoodleStar, DoodleTape } from './Doodles';
+import { DoodleTape } from './Doodles';
+import FilterDropdown from './FilterDropdown';
+
+const MILESTONE_FILTERS = [
+  { id: 'all', label: 'All Milestones' },
+  { id: 'formal', label: 'Formal Education' },
+  { id: 'self', label: 'Self-Learning' },
+  { id: 'future', label: 'Future Goals' },
+];
 
 const safeViewport = { once: true, amount: 0.1, margin: '0px 0px 60px 0px' };
 
@@ -228,34 +236,19 @@ export default function StudyJourney() {
           </div>
         </motion.div>
 
-        {/* Filter Pills with Spring Animation */}
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={safeViewport}
-          className="mb-14 flex flex-wrap items-center gap-2"
-        >
-          <span className="mr-1 font-mono text-xs text-ink-muted">Filter Milestones:</span>
-          {[
-            { id: 'all', label: 'All Milestones' },
-            { id: 'formal', label: 'Formal Education (CADT & High School)' },
-            { id: 'self', label: 'Self-Learning & Courses' },
-            { id: 'future', label: 'Future Goals' },
-          ].map((pill) => (
-            <button
-              key={pill.id}
-              onClick={() => setActiveFilter(pill.id)}
-              className={`rounded-full border px-3.5 py-1 font-mono text-xs font-medium transition-all ${
-                activeFilter === pill.id
-                  ? 'border-ink bg-ink text-white shadow-[1.5px_1.5px_0px_#20201F]'
-                  : 'border-pencil bg-white text-ink hover:border-ink hover:bg-paper-light'
-              }`}
-            >
-              {pill.label}
-            </button>
-          ))}
-        </motion.div>
+        {/* Milestone Filter Bar with Compact Dropdown */}
+        <div className="relative z-20 mb-12 flex flex-wrap items-center justify-between gap-3 border-b border-pencil pb-4">
+          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
+            milestone timeline
+          </span>
+          <FilterDropdown
+            options={MILESTONE_FILTERS}
+            value={activeFilter}
+            onChange={setActiveFilter}
+            ariaLabel="Filter study milestones"
+            minWidthClass="min-w-[168px]"
+          />
+        </div>
 
         {/* Timeline Container with Dynamic Scroll Spine */}
         <div ref={timelineRef} className="relative">
@@ -263,19 +256,23 @@ export default function StudyJourney() {
           <div className="pointer-events-none absolute bottom-8 top-8 hidden w-0.5 -translate-x-1/2 border-l-2 border-dashed border-ink/25 md:left-1/2 md:block" />
 
           {/* Central dynamic drawing ink line for desktop */}
-          <motion.div
-            style={{ scaleY, transformOrigin: 'top' }}
-            className="pointer-events-none absolute bottom-8 top-8 hidden w-[2.5px] -translate-x-1/2 rounded-full bg-gradient-to-b from-indigo-sketch via-emerald-600 to-purple-600 md:left-1/2 md:block"
-          />
+          <div className="pointer-events-none absolute bottom-8 top-8 hidden -translate-x-1/2 md:left-1/2 md:block">
+            <motion.div
+              style={{ scaleY, transformOrigin: 'top' }}
+              className="h-full w-[2.5px] rounded-full bg-gradient-to-b from-indigo-sketch via-emerald-600 to-purple-600"
+            />
+          </div>
 
           {/* Left static dashed ruler for mobile */}
-          <div className="pointer-events-none absolute bottom-8 left-5 top-8 w-0.5 border-l-2 border-dashed border-ink/25 md:hidden" />
+          <div className="pointer-events-none absolute bottom-8 left-5 top-8 w-0.5 -translate-x-1/2 border-l-2 border-dashed border-ink/25 md:hidden" />
 
           {/* Left dynamic drawing ink line for mobile */}
-          <motion.div
-            style={{ scaleY, transformOrigin: 'top' }}
-            className="pointer-events-none absolute bottom-8 left-5 top-8 w-[2.5px] -translate-x-1/2 rounded-full bg-gradient-to-b from-indigo-sketch via-emerald-600 to-purple-600 md:hidden"
-          />
+          <div className="pointer-events-none absolute bottom-8 left-5 top-8 -translate-x-1/2 md:hidden">
+            <motion.div
+              style={{ scaleY, transformOrigin: 'top' }}
+              className="h-full w-[2.5px] rounded-full bg-gradient-to-b from-indigo-sketch via-emerald-600 to-purple-600"
+            />
+          </div>
 
           {/* Milestones Sequence */}
           <div className="space-y-12 md:space-y-16">
@@ -364,25 +361,27 @@ export default function StudyJourney() {
 
                     {/* Mobile single column row */}
                     <div className="relative flex items-start pl-12 md:hidden">
-                      {/* Node pinned on mobile spine */}
-                      <motion.div
-                        initial={{ scale: 0, opacity: 0 }}
-                        whileInView={{ scale: 1, opacity: 1 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                        className="absolute left-5 top-7 -translate-x-1/2 z-10 grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-ink bg-white shadow-[1.5px_1.5px_0px_#20201F]"
-                      >
-                        <div
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: milestone.accentColor }}
-                        />
-                      </motion.div>
+                      {/* Node centered on mobile spine and card midline */}
+                      <div className="absolute left-5 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center">
+                        <motion.div
+                          initial={{ scale: 0, opacity: 0 }}
+                          whileInView={{ scale: 1, opacity: 1 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                          className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-ink bg-white shadow-[1.5px_1.5px_0px_#20201F]"
+                        >
+                          <div
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: milestone.accentColor }}
+                          />
+                        </motion.div>
+                      </div>
 
                       <motion.div
-                        initial={{ opacity: 0, x: 25 }}
+                        initial={{ opacity: 0, x: 16 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true, amount: 0.15 }}
-                        transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                         className="w-full"
                       >
                         <MilestoneCard

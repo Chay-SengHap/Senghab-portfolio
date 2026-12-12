@@ -245,17 +245,34 @@ function MiniHeart({ size = 20, stroke = '#5967A8' }) {
   );
 }
 
-export default function GlobalBackgroundDoodles() {
+export default function GlobalBackgroundDoodles({ minimal = false }) {
   const shouldReduceMotion = Boolean(useReducedMotion());
   const [randomDoodles, setRandomDoodles] = useState([]);
   const doodleCounterRef = useRef(0);
+
+  const visibleStars = useMemo(
+    () => (minimal ? allPageStars.filter((_, idx) => idx % 5 === 0) : allPageStars),
+    [minimal]
+  );
+  const visibleSparkles = useMemo(
+    () => (minimal ? allPageSparkles.filter((_, idx) => idx % 4 === 0) : allPageSparkles),
+    [minimal]
+  );
+  const visibleDoodles = useMemo(
+    () => (minimal ? allPageDoodles.filter((d, idx) => d.type !== 'note' && idx % 4 === 0) : allPageDoodles),
+    [minimal]
+  );
 
   // Active dynamic random doodle spawner
   useEffect(() => {
     if (shouldReduceMotion) return;
 
-    // Initial batch of 6 random floating doodles
-    const initialBatch = Array.from({ length: 6 }, (_, i) => createRandomDoodle(i));
+    const initialCount = minimal ? 2 : 6;
+    const maxCount = minimal ? 3 : 12;
+    const intervalMs = minimal ? 4200 : 2200;
+
+    // Initial batch of random floating doodles
+    const initialBatch = Array.from({ length: initialCount }, (_, i) => createRandomDoodle(i));
     setRandomDoodles(initialBatch);
 
     // Periodically spawn new random doodles that levitate across the background
@@ -263,14 +280,14 @@ export default function GlobalBackgroundDoodles() {
       setRandomDoodles((prev) => {
         const now = Date.now();
         const active = prev.filter((d) => now - d.createdAt < d.durationMs);
-        if (active.length >= 12) return active;
+        if (active.length >= maxCount) return active;
         doodleCounterRef.current += 1;
         return [...active, createRandomDoodle(doodleCounterRef.current)];
       });
-    }, 2200);
+    }, intervalMs);
 
     return () => clearInterval(interval);
-  }, [shouldReduceMotion]);
+  }, [shouldReduceMotion, minimal]);
 
   // Render specific doodle kind for dynamic spawner
   const renderDynamicDoodle = (doodle) => {
@@ -302,7 +319,7 @@ export default function GlobalBackgroundDoodles() {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
     >
       {/* 1. CURATED STARS: FULL 2D LEVITATION & ORBITAL DRIFT */}
-      {allPageStars.map((s, idx) => {
+      {visibleStars.map((s, idx) => {
         const levitation = createLevitationPath(idx + 1, 30, 36, s.dur);
 
         return (
@@ -325,7 +342,7 @@ export default function GlobalBackgroundDoodles() {
       })}
 
       {/* 2. SCATTERED SPARKLES: ORBITAL LEVITATION & DIAGONAL DRIFT */}
-      {allPageSparkles.map((sp, idx) => {
+      {visibleSparkles.map((sp, idx) => {
         const levitation = createLevitationPath(idx + 50, 36, 42, 8.5);
 
         return (
@@ -362,7 +379,7 @@ export default function GlobalBackgroundDoodles() {
       })}
 
       {/* 3. SCATTERED MARGIN DOODLES: ORGANIC 2D LEVITATING OBJECTS */}
-      {allPageDoodles.map((d, index) => {
+      {visibleDoodles.map((d, index) => {
         const style = {
           top: d.top,
           ...(d.left ? { left: d.left } : {}),

@@ -62,7 +62,7 @@ const initialHistory = [
   { type: 'system', text: 'Type "help" or click any shortcut chip below to explore.' },
 ];
 
-export default function TerminalCard() {
+export default function TerminalCard({ standalone = false }) {
   const [inputVal, setInputVal] = useState('');
   const [history, setHistory] = useState(initialHistory);
   const scrollRef = useRef(null);
@@ -114,12 +114,16 @@ export default function TerminalCard() {
   }
 
   return (
-    <section id="terminal" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-24">
+    <section
+      id="terminal"
+      className={standalone ? 'scroll-mt-24' : 'scroll-mt-24 px-5 py-20 sm:px-8 sm:py-24'}
+    >
       <div className="mx-auto max-w-5xl">
-        {/* Terminal Notebook Container with Spring Scroll Reveal */}
+        {/* Terminal Notebook Container with Spring Reveal */}
         <motion.div
-          initial={{ opacity: 0, y: 38, scale: 0.98 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          initial={{ opacity: 0, y: 24, scale: 0.98 }}
+          animate={standalone ? { opacity: 1, y: 0, scale: 1 } : undefined}
+          whileInView={standalone ? undefined : { opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.1, margin: '0px 0px 60px 0px' }}
           transition={{ type: 'spring', stiffness: 220, damping: 22 }}
           className="relative rounded-2xl border-[1.5px] border-ink bg-white p-5 shadow-sketch-lg sm:p-8"

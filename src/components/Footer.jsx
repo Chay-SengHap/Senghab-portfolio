@@ -145,8 +145,8 @@ export default function Footer() {
           </motion.div>
         </div>
 
-        {/* Top Floating Marquee Ribbon in Paper Theme */}
-        <div className="relative z-10 w-full overflow-hidden border-b-[1.5px] border-ink bg-white/95 py-3 shadow-sketch">
+        {/* Top Floating Marquee Ribbon positioned cleanly below the fixed navbar */}
+        <div className="relative z-10 mt-24 w-full overflow-hidden border-y-[1.5px] border-ink bg-white/95 py-2.5 shadow-sketch">
           <div className="flex w-max animate-footer-marquee font-mono text-xs font-semibold uppercase tracking-[0.28em] text-ink">
             {[...marqueeItems, ...marqueeItems].map((item, idx) => (
               <span key={idx} className="mx-4">

@@ -3,6 +3,7 @@ import { useReducedMotion } from 'framer-motion';
 import { Orbit, Pencil, Undo2 } from 'lucide-react';
 import { DoodleStar } from './Doodles';
 import InteractiveIconCloud from './InteractiveIconCloud';
+import { LofiControls } from './LofiPlayer';
 
 const canvasSize = 800;
 const notebookViews = [
@@ -172,6 +173,9 @@ export default function MakerCard() {
               View skills
             </a>
           )}
+        </div>
+        <div className="mt-1 flex justify-center border-t border-pencil pt-2">
+          <LofiControls />
         </div>
       </div>
     </div>
